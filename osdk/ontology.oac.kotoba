@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-gameka
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gamekapipeline.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-gameka")
+  (:iri-base "https://itonami.cloud/ns/gameka-pipeline#")
+
+  (class :gameka-pipeline/GamekaArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/artifactName :gameka-pipeline/pipelineStage :gameka-pipeline/isLocked])
+    (:invariant "An artifact must always occupy exactly one LifecycleState at any point in time.")
+    (:meaning "Governs the state machine for artifact progression through the game-generation pipeline."))
+
+  (class :gameka-pipeline/LifecycleState
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/stateName :gameka-pipeline/isTerminal :gameka-pipeline/transitionCount])
+    (:invariant "Automation rules must be deterministic; non-deterministic rules are rejected at registration.")
+    (:meaning "Encapsulates deterministic scaffolding rules that fire on lifecycle transitions."))
+
+  (class :gameka-pipeline/AutomationRule
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/ruleName :gameka-pipeline/triggerState :gameka-pipeline/isDeterministic :gameka-pipeline/executionOrder])
+    (:invariant "Every XrpcEndpoint must be bound to exactly one KotobaFunction.")
+    (:meaning "Defines the external API surface exposed by the xrpc-adapter Worker."))
+
+  (class :gameka-pipeline/XrpcEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/endpointPath :gameka-pipeline/boundFunction :gameka-pipeline/isPublic :gameka-pipeline/requestCount])
+    (:invariant "Migrations must be applied in strict monotonic order; out-of-order application is forbidden.")
+    (:meaning "Tracks schema and data migrations applied to the pipeline store."))
+
+  (class :gameka-pipeline/KotobaFunction
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/functionName :gameka-pipeline/sourceFile :gameka-pipeline/isScaffoldOnly :gameka-pipeline/avgLatencyMs])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "One of the 13 deterministic scaffolding functions defined in the kotoba module."))
+
+  (class :gameka-pipeline/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gameka-pipeline/DomainGovernedArtifact])
+    (:primary-key :gameka-pipeline/entityId)
+    (:required [:gameka-pipeline/entityId :gameka-pipeline/migrationId :gameka-pipeline/appliedAt :gameka-pipeline/isReversible :gameka-pipeline/affectedEntities])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a schema or data migration tracked in migration.edn."))
+
+  (relation :gameka-pipeline/artifactLifecycleState
+    (:from :gameka-pipeline/GamekaArtifact)
+    (:to :gameka-pipeline/LifecycleState)
+    (:foreign-key :gameka-pipeline/entityId))
+
+  (relation :gameka-pipeline/lifecycleAutomationRule
+    (:from :gameka-pipeline/LifecycleState)
+    (:to :gameka-pipeline/AutomationRule)
+    (:foreign-key :gameka-pipeline/entityId))
+
+  (relation :gameka-pipeline/functionXrpcEndpoint
+    (:from :gameka-pipeline/KotobaFunction)
+    (:to :gameka-pipeline/XrpcEndpoint)
+    (:foreign-key :gameka-pipeline/entityId))
+
+  (relation :gameka-pipeline/artifactMigrationRecord
+    (:from :gameka-pipeline/GamekaArtifact)
+    (:to :gameka-pipeline/MigrationRecord)
+    (:foreign-key :gameka-pipeline/entityId))
+
+  (relation :gameka-pipeline/automationRuleKotobaFunction
+    (:from :gameka-pipeline/AutomationRule)
+    (:to :gameka-pipeline/KotobaFunction)
+    (:foreign-key :gameka-pipeline/entityId))
+
+  (action :gameka-pipeline/promote-artifact-state
+    (:target :gameka-pipeline/GamekaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advance the artifact to the next lifecycle state, enforcing transition rules."))
+
+  (action :gameka-pipeline/register-automation-rule
+    (:target :gameka-pipeline/AutomationRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update an automation rule bound to a lifecycle state transition."))
+
+  (action :gameka-pipeline/deploy-xrpc-endpoint
+    (:target :gameka-pipeline/XrpcEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish or update an XRPC endpoint in the Cloudflare Worker adapter."))
+
+  (action :gameka-pipeline/lock-artifact
+    (:target :gameka-pipeline/GamekaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Lock the artifact to prevent further mutations, typically after review."))
+
+  (action :gameka-pipeline/apply-migration
+    (:target :gameka-pipeline/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record and apply a schema migration to the pipeline data."))
+
+)
