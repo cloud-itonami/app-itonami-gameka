@@ -4,6 +4,7 @@ export {
   lockArtifact,
   promoteArtifactState,
   registerAutomationRule,
+  validateKotobaFunction,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,9 +14,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AutomationRule,
   GamekaArtifact,
+  RepositoryAnchor,
   KotobaFunction,
   LifecycleState,
   MigrationRecord,
+  SekaiShushuDomain,
   XrpcEndpoint,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

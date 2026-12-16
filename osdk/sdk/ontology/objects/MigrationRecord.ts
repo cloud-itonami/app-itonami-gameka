@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GamekaArtifact } from './GamekaArtifact.js';
+import type { XrpcEndpoint } from './XrpcEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,8 +17,9 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'affectedEntities'
+    | 'affectedTables'
     | 'appliedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -26,26 +27,36 @@ export namespace MigrationRecord {
     | 'governanceStatus'
     | 'isReversible'
     | 'migrationId'
+    | 'migrationName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly artifact: $SingleLinkAccessor<GamekaArtifact>;
+    readonly affectedEndpoints: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedEntities'
+     *   display name: 'AffectedTables'
      */
-    readonly affectedEntities: $PropType['integer'] | undefined;
+    readonly affectedTables: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'AppliedAt'
      */
     readonly appliedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,6 +102,30 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'MigrationName'
+     */
+    readonly migrationName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -130,7 +165,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of a schema or data migration tracked in migration.edn.';
+    description: 'A record of a RisingWave or schema migration applied to the gameka pipeline data layer.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      artifact: $ObjectMetadata.Link<GamekaArtifact, false>;
+      affectedEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +189,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedEntities'
+       *   display name: 'AffectedTables'
        */
-      affectedEntities: $PropertyDef<'integer', 'nullable', 'single'>;
+      affectedTables: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'AppliedAt'
        */
       appliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,6 +246,30 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
        *   display name: 'MigrationId'
        */
       migrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MigrationName'
+       */
+      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

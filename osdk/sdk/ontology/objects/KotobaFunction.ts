@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { XrpcEndpoint } from './XrpcEndpoint.js';
-import type { AutomationRule } from './AutomationRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,34 @@ import type {
 
 export namespace KotobaFunction {
   export type PropertyKeys =
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'functionId'
     | 'functionName'
     | 'governanceStatus'
-    | 'isScaffoldOnly'
-    | 'sourceFile'
+    | 'isPure'
+    | 'modulePath'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'testCoverage'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly triggeredBy: $SingleLinkAccessor<AutomationRule>;
-    readonly xrpcEndpoints: XrpcEndpoint.ObjectSet;
+    readonly exposedEndpoints: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +72,12 @@ export namespace KotobaFunction {
     /**
      *   property status: active
      *
+     *   display name: 'FunctionId'
+     */
+    readonly functionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'FunctionName'
      */
     readonly functionName: $PropType['string'] | undefined;
@@ -81,15 +90,39 @@ export namespace KotobaFunction {
     /**
      *   property status: active
      *
-     *   display name: 'IsScaffoldOnly'
+     *   display name: 'IsPure'
      */
-    readonly isScaffoldOnly: $PropType['boolean'] | undefined;
+    readonly isPure: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'ModulePath'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly modulePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestCoverage'
+     */
+    readonly testCoverage: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +165,7 @@ export interface KotobaFunction extends $ObjectTypeDefinition {
     strictProps: KotobaFunction.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaFunction';
-    description: 'One of the 13 deterministic scaffolding functions defined in the kotoba module.';
+    description: 'A TypeScript function defined in the kotoba/ module that participates in the game-generation pipeline.';
     displayName: 'Kotoba Function';
     icon: {
       type: 'blueprint';
@@ -141,14 +174,13 @@ export interface KotobaFunction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeredBy: $ObjectMetadata.Link<AutomationRule, false>;
-      xrpcEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
+      exposedEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +189,9 @@ export interface KotobaFunction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,6 +219,12 @@ export interface KotobaFunction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FunctionId'
+       */
+      functionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'FunctionName'
        */
       functionName: $PropertyDef<'string', 'nullable', 'single'>;
@@ -199,15 +237,39 @@ export interface KotobaFunction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsScaffoldOnly'
+       *   display name: 'IsPure'
        */
-      isScaffoldOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPure: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'ModulePath'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      modulePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestCoverage'
+       */
+      testCoverage: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
