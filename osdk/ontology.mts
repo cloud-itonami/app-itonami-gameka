@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-gameka under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,87 +128,23 @@ export const objGamekaArtifact = defineObject({
   apiName: "GamekaArtifact",
   displayName: "Gameka Artifact",
   pluralDisplayName: "Gameka Artifacts",
-  description: "A versioned artifact produced by the game-generation pipeline, tracked through its lifecycle.",
+  description: "A versioned artifact produced by the gameka game-generation pipeline, tracked through its lifecycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    artifactId: str(),
     artifactName: str(),
-    pipelineStage: str(),
-    isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLifecycleState = defineObject({
-  apiName: "LifecycleState",
-  displayName: "Lifecycle State",
-  pluralDisplayName: "Lifecycle States",
-  description: "A named state in the kotoba lifecycle machine that governs artifact transitions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    stateName: str(),
-    isTerminal: bool(),
-    transitionCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAutomationRule = defineObject({
-  apiName: "AutomationRule",
-  displayName: "Automation Rule",
-  pluralDisplayName: "Automation Rules",
-  description: "A deterministic scaffolding rule defined in kotoba/src/automation.ts that triggers on lifecycle transitions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    ruleName: str(),
-    triggerState: str(),
-    isDeterministic: bool(),
-    executionOrder: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objXrpcEndpoint = defineObject({
-  apiName: "XrpcEndpoint",
-  displayName: "XRPC Endpoint",
-  pluralDisplayName: "XRPC Endpoints",
-  description: "An XRPC endpoint exposed by the xrpc-adapter Cloudflare Worker to surface kotoba functions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    endpointPath: str(),
-    boundFunction: str(),
-    isPublic: bool(),
-    requestCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceRevision: str(),
+    byteSize: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -174,20 +154,106 @@ export const objKotobaFunction = defineObject({
   apiName: "KotobaFunction",
   displayName: "Kotoba Function",
   pluralDisplayName: "Kotoba Functions",
-  description: "One of the 13 deterministic scaffolding functions defined in the kotoba module.",
+  description: "A TypeScript function defined in the kotoba/ module that participates in the game-generation pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    functionId: str(),
     functionName: str(),
-    sourceFile: str(),
-    isScaffoldOnly: bool(),
-    avgLatencyMs: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    modulePath: str(),
+    testCoverage: dbl(),
+    isPure: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objXrpcEndpoint = defineObject({
+  apiName: "XrpcEndpoint",
+  displayName: "XRPC Endpoint",
+  pluralDisplayName: "XRPC Endpoints",
+  description: "An XRPC endpoint exposed by the Cloudflare Worker adapter that surfaces Kotoba functions over the ATProto XRPC protocol.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    endpointId: str(),
+    endpointPath: str(),
+    workerName: str(),
+    deployedAt: ts(),
+    requestCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objLifecycleState = defineObject({
+  apiName: "LifecycleState",
+  displayName: "Lifecycle State",
+  pluralDisplayName: "Lifecycle States",
+  description: "A named state in the artifact lifecycle (e.g. DRAFT, VALIDATE_ONLY, VALIDATE_AND_EXECUTE, LOCKED).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    stateId: str(),
+    stateName: str(),
+    isTerminal: bool(),
+    enteredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAutomationRule = defineObject({
+  apiName: "AutomationRule",
+  displayName: "Automation Rule",
+  pluralDisplayName: "Automation Rules",
+  description: "A declarative rule that triggers automatic transitions or validations when conditions are met on pipeline artifacts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    ruleId: str(),
+    ruleName: str(),
+    triggerCondition: str(),
+    isActive: bool(),
+    lastFiredAt: ts(),
+    fireCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -197,27 +263,32 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record of a schema or data migration tracked in migration.edn.",
+  description: "A record of a RisingWave or schema migration applied to the gameka pipeline data layer.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     migrationId: str(),
+    migrationName: str(),
     appliedAt: ts(),
     isReversible: bool(),
-    affectedEntities: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    affectedTables: int(),
+    status: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkArtifactLifecycleState = defineLink({
-  apiName: "artifactLifecycleState",
+export const linkArtifactHasLifecycleState = defineLink({
+  apiName: "artifactHasLifecycleState",
   one: {
     object: objGamekaArtifact,
     metadata: {
@@ -239,147 +310,155 @@ export const linkArtifactLifecycleState = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLifecycleAutomationRule = defineLink({
-  apiName: "lifecycleAutomationRule",
-  one: {
-    object: objLifecycleState,
-    metadata: {
-      apiName: "automationRules",
-      displayName: "automationRules",
-      pluralDisplayName: "automationRules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAutomationRule,
-    metadata: {
-      apiName: "triggerStateRef2",
-      displayName: "triggerStateRef2",
-      pluralDisplayName: "triggerStateRef2",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkFunctionXrpcEndpoint = defineLink({
-  apiName: "functionXrpcEndpoint",
+export const linkKotobaFunctionExposedBy = defineLink({
+  apiName: "kotobaFunctionExposedBy",
   one: {
     object: objKotobaFunction,
     metadata: {
-      apiName: "xrpcEndpoints",
-      displayName: "xrpcEndpoints",
-      pluralDisplayName: "xrpcEndpoints",
+      apiName: "exposedEndpoints",
+      displayName: "exposedEndpoints",
+      pluralDisplayName: "exposedEndpoints",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objXrpcEndpoint,
     metadata: {
-      apiName: "boundFunctionRef3",
-      displayName: "boundFunctionRef3",
-      pluralDisplayName: "boundFunctionRef3",
+      apiName: "function",
+      displayName: "function",
+      pluralDisplayName: "function",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkArtifactMigrationRecord = defineLink({
-  apiName: "artifactMigrationRecord",
-  one: {
-    object: objGamekaArtifact,
-    metadata: {
-      apiName: "migrationRecords",
-      displayName: "migrationRecords",
-      pluralDisplayName: "migrationRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMigrationRecord,
-    metadata: {
-      apiName: "artifact",
-      displayName: "artifact",
-      pluralDisplayName: "artifact",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAutomationRuleKotobaFunction = defineLink({
-  apiName: "automationRuleKotobaFunction",
+export const linkAutomationRuleGoverns = defineLink({
+  apiName: "automationRuleGoverns",
   one: {
     object: objAutomationRule,
     metadata: {
-      apiName: "kotobaFunctions",
-      displayName: "kotobaFunctions",
-      pluralDisplayName: "kotobaFunctions",
+      apiName: "governedArtifacts",
+      displayName: "governedArtifacts",
+      pluralDisplayName: "governedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKotobaFunction,
+    object: objGamekaArtifact,
     metadata: {
-      apiName: "triggeredBy",
-      displayName: "triggeredBy",
-      pluralDisplayName: "triggeredBy",
+      apiName: "governingRule",
+      displayName: "governingRule",
+      pluralDisplayName: "governingRule",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationAffectsEndpoint = defineLink({
+  apiName: "migrationAffectsEndpoint",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "affectedEndpoints",
+      displayName: "affectedEndpoints",
+      pluralDisplayName: "affectedEndpoints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objXrpcEndpoint,
+    metadata: {
+      apiName: "affectingMigration",
+      displayName: "affectingMigration",
+      pluralDisplayName: "affectingMigration",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkLifecycleStateTriggersRule = defineLink({
+  apiName: "lifecycleStateTriggersRule",
+  one: {
+    object: objLifecycleState,
+    metadata: {
+      apiName: "triggeredRules",
+      displayName: "triggeredRules",
+      pluralDisplayName: "triggeredRules",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAutomationRule,
+    metadata: {
+      apiName: "triggeringState",
+      displayName: "triggeringState",
+      pluralDisplayName: "triggeringState",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "gamekaPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "gamekaPipelineGovernedRecords",
+      displayName: "gamekaPipelineGovernedRecords",
+      pluralDisplayName: "gamekaPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGamekaArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "gamekaPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "gamekaPipelineDomainItems",
+      displayName: "gamekaPipelineDomainItems",
+      pluralDisplayName: "gamekaPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGamekaArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPromoteArtifactState = defineCreateObjectAction({
   objectType: objGamekaArtifact,
   apiName: "promote-artifact-state",
   displayName: "Promote Artifact State",
-  description: "Advance the artifact to the next lifecycle state, enforcing transition rules.",
+  description: "Advance a GamekaArtifact to the next allowed LifecycleState, enforcing validation digest binding.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    artifactId: reqStr(),
     artifactName: reqStr(),
-    pipelineStage: reqStr(),
-    isLocked: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterAutomationRule = defineCreateObjectAction({
-  objectType: objAutomationRule,
-  apiName: "register-automation-rule",
-  displayName: "Register Automation Rule",
-  description: "Create or update an automation rule bound to a lifecycle state transition.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    ruleName: reqStr(),
-    triggerState: reqStr(),
-    isDeterministic: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployXrpcEndpoint = defineCreateObjectAction({
-  objectType: objXrpcEndpoint,
-  apiName: "deploy-xrpc-endpoint",
-  displayName: "Deploy XRPC Endpoint",
-  description: "Publish or update an XRPC endpoint in the Cloudflare Worker adapter.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    endpointPath: reqStr(),
-    boundFunction: reqStr(),
-    isPublic: reqBool(),
+    sourceRevision: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -392,13 +471,51 @@ export const actionLockArtifact = defineCreateObjectAction({
   objectType: objGamekaArtifact,
   apiName: "lock-artifact",
   displayName: "Lock Artifact",
-  description: "Lock the artifact to prevent further mutations, typically after review.",
+  description: "Transition an artifact into a terminal LOCKED state, preventing further mutations.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    artifactId: reqStr(),
     artifactName: reqStr(),
-    pipelineStage: reqStr(),
-    isLocked: reqBool(),
+    sourceRevision: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployXrpcEndpoint = defineCreateObjectAction({
+  objectType: objXrpcEndpoint,
+  apiName: "deploy-xrpc-endpoint",
+  displayName: "Deploy XRPC Endpoint",
+  description: "Deploy or redeploy an XRPC endpoint to the Cloudflare Worker, updating deployedAt and egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    endpointId: reqStr(),
+    endpointPath: reqStr(),
+    workerName: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterAutomationRule = defineCreateObjectAction({
+  objectType: objAutomationRule,
+  apiName: "register-automation-rule",
+  displayName: "Register Automation Rule",
+  description: "Create or update an automation rule with its trigger condition and activation flag.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    ruleId: reqStr(),
+    ruleName: reqStr(),
+    triggerCondition: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -411,13 +528,32 @@ export const actionApplyMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "apply-migration",
   displayName: "Apply Migration",
-  description: "Record and apply a schema migration to the pipeline data.",
+  description: "Record the application of a RisingWave migration, setting appliedAt and status to APPLIED.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     migrationId: reqStr(),
+    migrationName: reqStr(),
     appliedAt: reqTs(),
-    isReversible: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotobaFunction = defineCreateObjectAction({
+  objectType: objKotobaFunction,
+  apiName: "validate-kotoba-function",
+  displayName: "Validate Kotoba Function",
+  description: "Run the test suite against a Kotoba function and update testCoverage and isPure flags.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    functionId: reqStr(),
+    functionName: reqStr(),
+    modulePath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

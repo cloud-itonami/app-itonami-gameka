@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace lockArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactId: {
+      displayName: 'ArtifactId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     artifactName: {
       displayName: 'ArtifactName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    byteSize: {
+      displayName: 'ByteSize';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,14 +65,20 @@ export namespace lockArtifact {
       nullable: false;
       type: 'string';
     };
-    isLocked: {
-      displayName: 'IsLocked';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    pipelineStage: {
-      displayName: 'PipelineStage';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceRevision: {
+      displayName: 'SourceRevision';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,10 +98,16 @@ export namespace lockArtifact {
   };
 
   /**
-   * Lock the artifact to prevent further mutations, typically after review.
+   * Transition an artifact into a terminal LOCKED state, preventing further mutations.
    */
   export interface Params {
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+
     readonly artifactName: ActionParam.PrimitiveType<'string'>;
+
+    readonly byteSize?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -89,9 +119,11 @@ export namespace lockArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pipelineStage: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceRevision: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace lockArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Lock the artifact to prevent further mutations, typically after review.
+     * Transition an artifact into a terminal LOCKED state, preventing further mutations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: lockArtifact.Params,
@@ -116,27 +148,31 @@ export namespace lockArtifact {
 }
 
 /**
- * Lock the artifact to prevent further mutations, typically after review.
+ * Transition an artifact into a terminal LOCKED state, preventing further mutations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
  * @param {ActionParam.PrimitiveType<"string">} artifactName
+ * @param {ActionParam.PrimitiveType<"integer">} [byteSize]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isLocked
- * @param {ActionParam.PrimitiveType<"string">} pipelineStage
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceRevision
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface lockArtifact extends ActionDefinition<lockArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'lockArtifact';
-    description: 'Lock the artifact to prevent further mutations, typically after review.';
+    description: 'Transition an artifact into a terminal LOCKED state, preventing further mutations.';
     displayName: 'Lock Artifact';
     modifiedEntities: {
       GamekaArtifact: {

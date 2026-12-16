@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { GamekaArtifact } from './GamekaArtifact.js';
 import type { LifecycleState } from './LifecycleState.js';
-import type { KotobaFunction } from './KotobaFunction.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,35 @@ import type {
 
 export namespace AutomationRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'executionOrder'
+    | 'fireCount'
     | 'governanceStatus'
-    | 'isDeterministic'
+    | 'isActive'
+    | 'lastFiredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleId'
     | 'ruleName'
-    | 'triggerState'
+    | 'triggerCondition'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly kotobaFunctions: KotobaFunction.ObjectSet;
-    readonly triggerStateRef2: $SingleLinkAccessor<LifecycleState>;
+    readonly governedArtifacts: GamekaArtifact.ObjectSet;
+    readonly triggeringState: $SingleLinkAccessor<LifecycleState>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +74,9 @@ export namespace AutomationRule {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionOrder'
+     *   display name: 'FireCount'
      */
-    readonly executionOrder: $PropType['integer'] | undefined;
+    readonly fireCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +86,33 @@ export namespace AutomationRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeterministic'
+     *   display name: 'IsActive'
      */
-    readonly isDeterministic: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastFiredAt'
+     */
+    readonly lastFiredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleId'
+     */
+    readonly ruleId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +122,9 @@ export namespace AutomationRule {
     /**
      *   property status: active
      *
-     *   display name: 'TriggerState'
+     *   display name: 'TriggerCondition'
      */
-    readonly triggerState: $PropType['string'] | undefined;
+    readonly triggerCondition: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +167,7 @@ export interface AutomationRule extends $ObjectTypeDefinition {
     strictProps: AutomationRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AutomationRule';
-    description: 'A deterministic scaffolding rule defined in kotoba/src/automation.ts that triggers on lifecycle transitions.';
+    description: 'A declarative rule that triggers automatic transitions or validations when conditions are met on pipeline artifacts.';
     displayName: 'Automation Rule';
     icon: {
       type: 'blueprint';
@@ -141,19 +176,25 @@ export interface AutomationRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kotobaFunctions: $ObjectMetadata.Link<KotobaFunction, true>;
-      triggerStateRef2: $ObjectMetadata.Link<LifecycleState, false>;
+      governedArtifacts: $ObjectMetadata.Link<GamekaArtifact, true>;
+      triggeringState: $ObjectMetadata.Link<LifecycleState, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,9 +222,9 @@ export interface AutomationRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionOrder'
+       *   display name: 'FireCount'
        */
-      executionOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      fireCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +234,33 @@ export interface AutomationRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeterministic'
+       *   display name: 'IsActive'
        */
-      isDeterministic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastFiredAt'
+       */
+      lastFiredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleId'
+       */
+      ruleId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +270,9 @@ export interface AutomationRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TriggerState'
+       *   display name: 'TriggerCondition'
        */
-      triggerState: $PropertyDef<'string', 'nullable', 'single'>;
+      triggerCondition: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

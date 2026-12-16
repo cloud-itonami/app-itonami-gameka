@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployXrpcEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    boundFunction: {
-      displayName: 'BoundFunction';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,11 +23,23 @@ export namespace deployXrpcEndpoint {
       nullable: false;
       type: 'timestamp';
     };
+    deployedAt: {
+      displayName: 'DeployedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    endpointId: {
+      displayName: 'EndpointId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     endpointPath: {
       displayName: 'EndpointPath';
@@ -53,11 +65,17 @@ export namespace deployXrpcEndpoint {
       nullable: false;
       type: 'string';
     };
-    isPublic: {
-      displayName: 'IsPublic';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     requestCount: {
       displayName: 'RequestCount';
@@ -77,17 +95,27 @@ export namespace deployXrpcEndpoint {
       nullable: false;
       type: 'string';
     };
+    workerName: {
+      displayName: 'WorkerName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Publish or update an XRPC endpoint in the Cloudflare Worker adapter.
+   * Deploy or redeploy an XRPC endpoint to the Cloudflare Worker, updating deployedAt and egress posture.
    */
   export interface Params {
-    readonly boundFunction: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly endpointId: ActionParam.PrimitiveType<'string'>;
 
     readonly endpointPath: ActionParam.PrimitiveType<'string'>;
 
@@ -97,19 +125,23 @@ export namespace deployXrpcEndpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublic: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly requestCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish or update an XRPC endpoint in the Cloudflare Worker adapter.
+     * Deploy or redeploy an XRPC endpoint to the Cloudflare Worker, updating deployedAt and egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployXrpcEndpoint.Params,
@@ -124,28 +156,32 @@ export namespace deployXrpcEndpoint {
 }
 
 /**
- * Publish or update an XRPC endpoint in the Cloudflare Worker adapter.
+ * Deploy or redeploy an XRPC endpoint to the Cloudflare Worker, updating deployedAt and egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} boundFunction
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} endpointId
  * @param {ActionParam.PrimitiveType<"string">} endpointPath
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPublic
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [requestCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface deployXrpcEndpoint extends ActionDefinition<deployXrpcEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployXrpcEndpoint';
-    description: 'Publish or update an XRPC endpoint in the Cloudflare Worker adapter.';
+    description: 'Deploy or redeploy an XRPC endpoint to the Cloudflare Worker, updating deployedAt and egress posture.';
     displayName: 'Deploy XRPC Endpoint';
     modifiedEntities: {
       XrpcEndpoint: {

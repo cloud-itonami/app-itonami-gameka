@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LifecycleState } from './LifecycleState.js';
-import type { MigrationRecord } from './MigrationRecord.js';
+import type { AutomationRule } from './AutomationRule.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,29 +20,53 @@ import type {
 
 export namespace GamekaArtifact {
   export type PropertyKeys =
+    | 'artifactId'
     | 'artifactName'
+    | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLocked'
-    | 'pipelineStage'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceRevision'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingRule: $SingleLinkAccessor<AutomationRule>;
     readonly lifecycleStates: LifecycleState.ObjectSet;
-    readonly migrationRecords: MigrationRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ArtifactId'
+     */
+    readonly artifactId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ArtifactName'
      */
     readonly artifactName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ByteSize'
+     */
+    readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +100,21 @@ export namespace GamekaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineStage'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pipelineStage: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRevision'
+     */
+    readonly sourceRevision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +157,7 @@ export interface GamekaArtifact extends $ObjectTypeDefinition {
     strictProps: GamekaArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GamekaArtifact';
-    description: 'A versioned artifact produced by the game-generation pipeline, tracked through its lifecycle.';
+    description: 'A versioned artifact produced by the gameka game-generation pipeline, tracked through its lifecycle.';
     displayName: 'Gameka Artifact';
     icon: {
       type: 'blueprint';
@@ -134,14 +166,16 @@ export interface GamekaArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingRule: $ObjectMetadata.Link<AutomationRule, false>;
       lifecycleStates: $ObjectMetadata.Link<LifecycleState, true>;
-      migrationRecords: $ObjectMetadata.Link<MigrationRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -150,9 +184,27 @@ export interface GamekaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ArtifactId'
+       */
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ArtifactName'
        */
       artifactName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ByteSize'
+       */
+      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +238,21 @@ export interface GamekaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'OntologyVerificationState'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineStage'
+       *   display name: 'RepositoryAnchorId'
        */
-      pipelineStage: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRevision'
+       */
+      sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

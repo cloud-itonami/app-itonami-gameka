@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-gameka
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.gamekapipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-gameka")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 35095)
+    (:md/sha256 "e878cdd59e30dc1c677fcb4a9100e8949ab947a076304a932e5858e6cc94bb49"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4347)
+    (:md/sha256 "4ddbcc5db29802ee094ac5453f6ff49f8e04577ee4172fc09758e37bd5e90341"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "app/README.md")
+    (:md/role :readme)
+    (:md/bytes 1816)
+    (:md/sha256 "a7dd6ec6ebe51a4de7522e05cda6299978cad38a68b67b97686b563ea1cfe56c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 8091)
+    (:md/sha256 "f5a2445f8142c3b35dc28acaa015587345dbf3aedcc02a1a0e704a0e5a2cac80"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "kotoba/README.md")
+    (:md/role :readme)
+    (:md/bytes 4932)
+    (:md/sha256 "ae3bbe97146b6aa5efcd73cc37f91f8b5e076ab9b5b489f8d742368f9e970c6a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "xrpc-adapter/README.md")
+    (:md/role :readme)
+    (:md/bytes 1191)
+    (:md/sha256 "0bd5f8a661012a0b83d6863bc0bf060c758b42408a2d06fa22d82de95aac1d2f"))
+
+)

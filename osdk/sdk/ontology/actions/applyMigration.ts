@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedEntities: {
-      displayName: 'AffectedEntities';
+    affectedTables: {
+      displayName: 'AffectedTables';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -22,6 +22,12 @@ export namespace applyMigration {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -56,13 +62,37 @@ export namespace applyMigration {
     isReversible: {
       displayName: 'IsReversible';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     migrationId: {
       displayName: 'MigrationId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    migrationName: {
+      displayName: 'MigrationName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +110,14 @@ export namespace applyMigration {
   };
 
   /**
-   * Record and apply a schema migration to the pipeline data.
+   * Record the application of a RisingWave migration, setting appliedAt and status to APPLIED.
    */
   export interface Params {
-    readonly affectedEntities?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly affectedTables?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly appliedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +129,17 @@ export namespace applyMigration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReversible: ActionParam.PrimitiveType<'boolean'>;
+    readonly isReversible?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly migrationId: ActionParam.PrimitiveType<'string'>;
+
+    readonly migrationName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace applyMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record and apply a schema migration to the pipeline data.
+     * Record the application of a RisingWave migration, setting appliedAt and status to APPLIED.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -124,28 +164,33 @@ export namespace applyMigration {
 }
 
 /**
- * Record and apply a schema migration to the pipeline data.
+ * Record the application of a RisingWave migration, setting appliedAt and status to APPLIED.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [affectedEntities]
+ * @param {ActionParam.PrimitiveType<"integer">} [affectedTables]
  * @param {ActionParam.PrimitiveType<"timestamp">} appliedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isReversible
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
  * @param {ActionParam.PrimitiveType<"string">} migrationId
+ * @param {ActionParam.PrimitiveType<"string">} migrationName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Record and apply a schema migration to the pipeline data.';
+    description: 'Record the application of a RisingWave migration, setting appliedAt and status to APPLIED.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationRecord: {

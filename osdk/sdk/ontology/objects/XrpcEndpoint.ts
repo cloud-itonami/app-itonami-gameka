@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KotobaFunction } from './KotobaFunction.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,34 @@ import type {
 
 export namespace XrpcEndpoint {
   export type PropertyKeys =
-    | 'boundFunction'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
+    | 'endpointId'
     | 'endpointPath'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublic'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly boundFunctionRef3: $SingleLinkAccessor<KotobaFunction>;
+    readonly affectingMigration: $SingleLinkAccessor<MigrationRecord>;
+    readonly function: $SingleLinkAccessor<KotobaFunction>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BoundFunction'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly boundFunction: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +55,21 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EndpointId'
+     */
+    readonly endpointId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +97,15 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublic'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublic: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +124,12 @@ export namespace XrpcEndpoint {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +160,7 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     strictProps: XrpcEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcEndpoint';
-    description: 'An XRPC endpoint exposed by the xrpc-adapter Cloudflare Worker to surface kotoba functions.';
+    description: 'An XRPC endpoint exposed by the Cloudflare Worker adapter that surfaces Kotoba functions over the ATProto XRPC protocol.';
     displayName: 'XRPC Endpoint';
     icon: {
       type: 'blueprint';
@@ -139,13 +169,14 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundFunctionRef3: $ObjectMetadata.Link<KotobaFunction, false>;
+      affectingMigration: $ObjectMetadata.Link<MigrationRecord, false>;
+      function: $ObjectMetadata.Link<KotobaFunction, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +185,9 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BoundFunction'
+       *   display name: 'CanonicalTargetId'
        */
-      boundFunction: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +197,21 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EndpointId'
+       */
+      endpointId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +239,15 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublic'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +266,12 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.XrpcEndpoint';
     status: 'ACTIVE';

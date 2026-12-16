@@ -18,23 +18,33 @@ import type {
 
 export namespace LifecycleState {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enteredAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isTerminal'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stateId'
     | 'stateName'
-    | 'transitionCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly artifact: $SingleLinkAccessor<GamekaArtifact>;
-    readonly automationRules: AutomationRule.ObjectSet;
+    readonly triggeredRules: AutomationRule.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,6 +57,12 @@ export namespace LifecycleState {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnteredAt'
+     */
+    readonly enteredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +90,27 @@ export namespace LifecycleState {
     /**
      *   property status: active
      *
-     *   display name: 'StateName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly stateName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransitionCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly transitionCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StateId'
+     */
+    readonly stateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StateName'
+     */
+    readonly stateName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +153,7 @@ export interface LifecycleState extends $ObjectTypeDefinition {
     strictProps: LifecycleState.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LifecycleState';
-    description: 'A named state in the kotoba lifecycle machine that governs artifact transitions.';
+    description: 'A named state in the artifact lifecycle (e.g. DRAFT, VALIDATE_ONLY, VALIDATE_AND_EXECUTE, LOCKED).';
     displayName: 'Lifecycle State';
     icon: {
       type: 'blueprint';
@@ -134,19 +162,25 @@ export interface LifecycleState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       artifact: $ObjectMetadata.Link<GamekaArtifact, false>;
-      automationRules: $ObjectMetadata.Link<AutomationRule, true>;
+      triggeredRules: $ObjectMetadata.Link<AutomationRule, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -159,6 +193,12 @@ export interface LifecycleState extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnteredAt'
+       */
+      enteredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +226,27 @@ export interface LifecycleState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StateName'
+       *   display name: 'OntologyVerificationState'
        */
-      stateName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransitionCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      transitionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StateId'
+       */
+      stateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StateName'
+       */
+      stateName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
