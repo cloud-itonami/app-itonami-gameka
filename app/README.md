@@ -37,7 +37,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export ANDROID_HOME=$HOME/Library/Android/sdk
 export NDK_HOME=$HOME/Library/Android/sdk/ndk/27.0.12077973
 cd app
-npm ci && npm run build && node_modules/.bin/tauri android build --debug --apk --target aarch64 --ci
+npm ci && npm run build && node_modules/.bin/tauri android build --debug --apk --target aarch64 --target x86_64 --ci
 ```
 
 APK: `app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
